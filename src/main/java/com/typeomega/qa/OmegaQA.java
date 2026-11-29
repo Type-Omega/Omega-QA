@@ -1,10 +1,15 @@
 package com.typeomega.qa;
 
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import com.typeomega.lib.lang.TrLanguageProvider;
+import com.typeomega.qa.perf.factory.ClientFrameBench;
+import com.typeomega.qa.perf.factory.FactoryBenchCommand;
 import com.typeomega.qa.spi.OmegaQaBootstrap;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,6 +27,9 @@ public final class OmegaQA {
 
     public OmegaQA() {
         OmegaQaBootstrap.init();
+        MinecraftForge.EVENT_BUS.addListener(FactoryBenchCommand::register);
+        MinecraftForge.EVENT_BUS.addListener(FactoryBenchCommand::onServerTick);
+        if (FMLEnvironment.dist == Dist.CLIENT) ClientFrameBench.init();
         FMLJavaModLoadingContext.get().getModEventBus().addListener(OmegaQA::gatherData);
     }
 
