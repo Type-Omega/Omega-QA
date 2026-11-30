@@ -108,6 +108,10 @@ legacyForge {
             sourceSet = sourceSets.main
             systemProperty('forge.enabledGameTestNamespaces', project.mod_id)
             systemProperty('omegaqa.reportDir', file('build/reports/omegaqa').absolutePath)
+            // EN: -Ptests=term1,term2 (TypeOmega Lib 0.8.3+): only matching GameTests; heavy ones need heavy or all.
+            // PT: -Ptests=termo1,termo2 (TypeOmega Lib 0.8.3+): só as GameTests que batem; as pesadas pedem heavy ou all.
+            // ZH: -Ptests=词1,词2（TypeOmega Lib 0.8.3+）：只运行匹配的 GameTest；重型测试需要 heavy 或 all。
+            systemProperty('typeomega.tests', project.findProperty('tests') ?: '')
             // EN: Forward -Domegaqa.* JVM properties from Gradle invocations to the GameTestServer JVM.
             // PT: Repassa propriedades -Domegaqa.* da chamada do Gradle para a JVM do GameTestServer.
             // ZH: 将 Gradle 调用中的 -Domegaqa.* JVM 属性转发到 GameTestServer JVM。
@@ -212,4 +216,16 @@ sourceSets.test.runtimeClasspath += sourceSets.main.compileClasspath
 
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+}
+
+// EN: Start every GameTest run from a fresh world. run/world kept the blocks of earlier runs, so the factory benchmark
+//     test found its feeder spots taken and built differently each time (1,543 blocks and 97% working on a fresh
+//     world, about 1,250 and 90% on a reused one).
+// PT: Toda rodada de GameTest começa com um mundo novo. O run/world guardava os blocos das rodadas anteriores, e o
+//     teste da fábrica achava ocupados os lugares dos alimentadores e montava diferente a cada vez (1.543 blocos e
+//     97% trabalhando num mundo novo, cerca de 1.250 e 90% num reaproveitado).
+// ZH: 每次 GameTest 运行都从新世界开始。run/world 会保留之前运行的方块，工厂基准测试发现供料位置被占用，
+//     每次搭建结果都不同（新世界 1543 个方块、97% 工作；复用世界约 1250 个、90%）。
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete file('run/world') }
 }

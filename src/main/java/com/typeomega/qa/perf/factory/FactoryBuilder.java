@@ -17,8 +17,8 @@ import java.util.TreeMap;
 
 /**
  * Deterministic benchmark factory builder and validator for {@code /omegaqa bench factory <profile> <seed>}.
- * Target proportions: 55% standalone single-blocks, 15% chained single-blocks, 3% multiblocks,
- * 10% power generation/storage/transformers, 17% logistics (AE2, pipes, covers).
+ * Target proportions: 40% standalone single-blocks, 15% chained single-blocks, 12% multiblocks,
+ * 16% power generation/storage/transformers, 17% logistics (AE2, pipes, covers).
  */
 public final class FactoryBuilder {
 

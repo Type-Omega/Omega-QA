@@ -1,7 +1,11 @@
 package com.typeomega.qa.perf.factory;
 
+import com.gregtechceu.gtceu.api.recipe.ActionResult;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
+import com.gregtechceu.gtceu.api.recipe.ActionResult;
+import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -262,6 +266,23 @@ public final class MultiblockFactorySection {
         for (int r = 0; r < recipeCount; r++) {
             RecipeCatalog.Spec spec = matching.get((baseIdx + r) % matching.size());
             seedMultiblockSpec(level, spec, itemInBuses, fluidInHatches, attachedSources, logisticsCounter);
+        }
+
+        // EN: Only keep a multiblock whose seeded recipe really matches its parts. Some types (implosion compressor,
+        //     material press, wiremill...) formed and were fed but never started, which made the share of working
+        //     machines swing between 89% and 98% once the factory had more than the first few multiblock types.
+        // PT: Só fica o multibloco cuja receita semeada bate de verdade com as partes. Alguns tipos (implosion
+        //     compressor, material press, wiremill...) formavam e eram alimentados, mas nunca começavam, e a parcela de
+        //     máquinas trabalhando oscilava entre 89% e 98% quando a fábrica passava dos primeiros tipos de multibloco.
+        // ZH: 只保留注入配方与其部件真正匹配的多方块。某些类型（聚爆压缩机、压模机、线材轧机等）能成型并已供料，
+        //     却从未启动，导致多方块种类较多时工作比例在 89% 到 98% 之间波动。
+        RecipeCatalog.Spec seeded = matching.get(baseIdx % matching.size());
+        ActionResult match = RecipeHelper.matchRecipe(controller, seeded.recipe());
+        if (!match.isSuccess()) {
+            OmegaQA.LOGGER.info("BENCH multiblock_skip type={} recipe={} reason={}", def.getId(), seeded.recipe().id,
+                    match.reason() == null ? "none" : match.reason().getString());
+            clearBox(level, site, shape.length, shape[0].length, shape[0][0].length);
+            return false;
         }
 
         data.addMachine(controllerPos, "multiblock", def.getId().toString());
