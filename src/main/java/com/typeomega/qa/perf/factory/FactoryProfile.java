@@ -8,11 +8,11 @@ import java.util.Locale;
  * hatches), 16% power generation/storage/transformers, and 17% logistics (AE2, pipes, covers).
  */
 // EN: reference and stress went from 3% to 12% multiblocks: a late-game base runs most of its output in multiblocks.
-//     small keeps 3%: it is the GameTest smoke run, and with 120 multiblocks 1 run in 5 dipped under the 95% gate.
+// small keeps 3%: it is the GameTest smoke run, and with 120 multiblocks 1 run in 5 dipped under the 95% gate.
 // PT: reference e stress passaram de 3% para 12% de multiblocos: uma base de late game produz a maior parte neles.
-//     small fica com 3%: é a GameTest rápida, e com 120 multiblocos 1 rodada em 5 caiu abaixo do limite de 95%.
+// small fica com 3%: é a GameTest rápida, e com 120 multiblocos 1 rodada em 5 caiu abaixo do limite de 95%.
 // ZH: reference 和 stress 的多方块从 3% 提高到 12%：后期基地的大部分产出来自多方块。
-//     small 保持 3%：它是 GameTest 冒烟测试，120 个多方块时每 5 次中有 1 次低于 95% 门槛。
+// small 保持 3%：它是 GameTest 冒烟测试，120 个多方块时每 5 次中有 1 次低于 95% 门槛。
 public enum FactoryProfile {
 
     SMALL("small", 1000, 550, 150, 30, 100, 170),
