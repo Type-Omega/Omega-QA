@@ -148,6 +148,12 @@ public final class FactoryBenchCommand {
     }
 
     public static void onServerTick(TickEvent.ServerTickEvent event) {
+        handleTick(event);
+        // After the measured part of the tick, so the refill is not counted in the bench numbers.
+        if (event.phase == TickEvent.Phase.END) FactoryRefill.tick(event.getServer());
+    }
+
+    private static void handleTick(TickEvent.ServerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && ModList.get().isLoaded("ae2")) {
             Ae2FactorySection.tickPending();
         }

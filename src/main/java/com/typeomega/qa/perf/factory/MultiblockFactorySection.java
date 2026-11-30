@@ -132,7 +132,7 @@ public final class MultiblockFactorySection {
         controller.onStructureFormed();
 
         // Fix maintenance & optionally upgrade to auto maintenance
-        for (IMultiPart part : new ArrayList<>(controller.getParts())) {
+        for (IMultiPart part : sortedParts(controller)) {
             if (part instanceof IMaintenanceMachine maint) {
                 maint.setMaintenanceProblems(IMaintenanceMachine.NO_PROBLEMS);
                 maint.setTaped(true);
@@ -158,7 +158,7 @@ public final class MultiblockFactorySection {
         };
         MachineDefinition[] itemTargets = new MachineDefinition[] { GTMachines.ITEM_IMPORT_BUS[GTValues.IV] };
         MachineDefinition[] fluidTargets = new MachineDefinition[] { GTMachines.FLUID_IMPORT_HATCH[GTValues.IV] };
-        for (IMultiPart part : new ArrayList<>(controller.getParts())) {
+        for (IMultiPart part : sortedParts(controller)) {
             if (part instanceof EnergyHatchPartMachine eh && eh.energyContainer.getHandlerIO() == IO.IN) {
                 tryUpgradePart(level, controller, eh.getPos(), energyTargets);
             } else if (part instanceof ItemBusPartMachine bus && bus.getInventory().getHandlerIO() == IO.IN &&
@@ -204,7 +204,7 @@ public final class MultiblockFactorySection {
         List<ItemBusPartMachine> itemInBuses = new ArrayList<>();
         List<FluidHatchPartMachine> fluidInHatches = new ArrayList<>();
         List<EnergyHatchPartMachine> energyHatches = new ArrayList<>();
-        for (IMultiPart part : controller.getParts()) {
+        for (IMultiPart part : sortedParts(controller)) {
             if (part instanceof ItemBusPartMachine bus && bus.getInventory().getHandlerIO() == IO.IN) {
                 itemInBuses.add(bus);
             } else if (part instanceof FluidHatchPartMachine hatch && hatch.tank.getHandlerIO() == IO.IN) {
@@ -283,7 +283,20 @@ public final class MultiblockFactorySection {
         }
 
         data.addMachine(controllerPos, "multiblock", def.getId().toString());
+        FactoryRefill.record(data, itemInBuses, fluidInHatches);
         return true;
+    }
+
+    // EN: getParts() has no fixed order, so the first bus (the one seeded and fed) changed between builds of the same
+    // seed. Sorting by position makes every build of a seed the same.
+    // PT: getParts() não tem ordem fixa, então o primeiro bus (o semeado e alimentado) mudava entre montagens da
+    // mesma seed. Ordenar pela posição deixa toda montagem de uma seed igual.
+    // ZH: getParts() 没有固定顺序，同一种子的不同搭建中第一个总线（被注入和供料的那个）会变化。
+    // 按位置排序使同一种子的每次搭建都相同。
+    private static List<IMultiPart> sortedParts(WorkableElectricMultiblockMachine controller) {
+        List<IMultiPart> parts = new ArrayList<>(controller.getParts());
+        parts.sort(java.util.Comparator.comparingLong(p -> ((MetaMachine) p).getPos().asLong()));
+        return parts;
     }
 
     private static void seedMultiblockSpec(ServerLevel level, RecipeCatalog.Spec spec,

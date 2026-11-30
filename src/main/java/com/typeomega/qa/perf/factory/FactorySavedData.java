@@ -31,6 +31,7 @@ public final class FactorySavedData extends SavedData {
     private int logisticsCount;
     private int ae2StoredTypes;
     private final List<MachineEntry> machines = new ArrayList<>();
+    private final List<FactoryRefill.Template> templates = new ArrayList<>();
 
     public FactorySavedData() {}
 
@@ -50,12 +51,22 @@ public final class FactorySavedData extends SavedData {
         this.logisticsCount = 0;
         this.ae2StoredTypes = 0;
         this.machines.clear();
+        this.templates.clear();
         setDirty();
     }
 
     public void addMachine(BlockPos pos, String category, String typeId) {
         machines.add(new MachineEntry(pos.immutable(), category, typeId));
         setDirty();
+    }
+
+    public void addTemplate(FactoryRefill.Template template) {
+        templates.add(template);
+        setDirty();
+    }
+
+    public List<FactoryRefill.Template> templates() {
+        return templates;
     }
 
     public void setCounts(int singleBlock, int chained, int multiblock, int power, int logistics, int ae2StoredTypes) {
@@ -134,6 +145,9 @@ public final class FactorySavedData extends SavedData {
             list.add(item);
         }
         tag.put("machines", list);
+        ListTag refill = new ListTag();
+        for (FactoryRefill.Template t : templates) refill.add(FactoryRefill.save(t));
+        tag.put("refill", refill);
         return tag;
     }
 
@@ -156,6 +170,8 @@ public final class FactorySavedData extends SavedData {
             data.machines.add(new MachineEntry(BlockPos.of(item.getLong("pos")), item.getString("cat"),
                     item.getString("type")));
         }
+        ListTag refill = tag.getList("refill", Tag.TAG_COMPOUND);
+        for (int i = 0; i < refill.size(); i++) data.templates.add(FactoryRefill.load(refill.getCompound(i)));
         return data;
     }
 }
