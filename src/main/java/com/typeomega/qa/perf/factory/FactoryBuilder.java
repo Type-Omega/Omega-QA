@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ForcedChunksSavedData;
 import net.minecraftforge.fml.ModList;
 
 import com.typeomega.qa.OmegaQA;
@@ -70,6 +71,18 @@ public final class FactoryBuilder {
             OmegaQA.LOGGER.info("BENCH ae2_drive={},{},{}", ae2DrivePos.getX(), ae2DrivePos.getY(),
                     ae2DrivePos.getZ());
         }
+        // EN: Vanilla setChunkForced() calls setDirty(changed), so forcing an already forced chunk last clears the flag
+        // and the whole forced list is not saved. The 600-multiblock reference world reloaded with no forced
+        // chunks and 3.76% of its machines working; mark the list dirty once the factory is built.
+        // PT: O setChunkForced() do vanilla chama setDirty(changed), então forçar por último um chunk já forçado limpa
+        // a
+        // marca e a lista inteira não é salva. O mundo de referência com 600 multiblocos recarregava sem chunks
+        // forçados e com 3,76% das máquinas trabalhando; marcar a lista depois de montar a fábrica.
+        // ZH: 原版 setChunkForced() 调用 setDirty(changed)，最后一次强制加载已强制的区块会清除脏标记，整个强制列表
+        // 就不会被保存。600 个多方块的参考世界重新加载后没有强制区块，只有 3.76% 的机器在工作；
+        // 因此在工厂搭建完成后标记该列表为脏。
+        ForcedChunksSavedData forced = level.getDataStorage().get(ForcedChunksSavedData::load, "chunks");
+        if (forced != null) forced.setDirty();
         OmegaQA.LOGGER.info(summary);
         return summary;
     }
