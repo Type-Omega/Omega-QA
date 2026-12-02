@@ -29,6 +29,7 @@ public final class OmegaQA {
         OmegaQaBootstrap.init();
         MinecraftForge.EVENT_BUS.addListener(FactoryBenchCommand::register);
         MinecraftForge.EVENT_BUS.addListener(FactoryBenchCommand::onServerTick);
+        com.typeomega.qa.staged.StagedCommand.init(MinecraftForge.EVENT_BUS);
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientFrameBench.init();
             com.typeomega.qa.perf.client.ClientBenchProbe.init();
