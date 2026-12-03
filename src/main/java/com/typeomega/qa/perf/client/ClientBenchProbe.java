@@ -11,7 +11,6 @@ import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 
@@ -38,8 +37,11 @@ import java.util.Map;
  */
 public final class ClientBenchProbe {
 
-    /** Output path from {@code -Domegaqa.clientBench} or, for launchers that fix the JVM flags, the first line of
-     * {@code config/omegaqa-clientbench.txt} (deleted when read, so it arms one run). */
+    /**
+     * Output path from {@code -Domegaqa.clientBench} or, for launchers that fix the JVM flags, the first line of
+     * {@code config/omegaqa-clientbench.txt} (deleted when read, so it arms one run).
+     */
+    static final java.util.List<String> SCRIPT = new java.util.ArrayList<>();
     private static final String OUT = outPath();
     private static final long SEED = 4242L;
     private static final Map<String, Object> RESULT = new LinkedHashMap<>();
@@ -54,9 +56,11 @@ public final class ClientBenchProbe {
         Path flag = net.minecraftforge.fml.loading.FMLPaths.CONFIGDIR.get().resolve("omegaqa-clientbench.txt");
         try {
             if (!Files.exists(flag)) return "";
-            String line = Files.readAllLines(flag).get(0).strip();
+            var lines = Files.readAllLines(flag);
             Files.delete(flag);
-            return line;
+            // Lines after the first are a scene script (see SceneScript), run once the world and EMI are ready.
+            for (String l : lines.subList(1, lines.size())) if (!l.isBlank()) SCRIPT.add(l.strip());
+            return lines.get(0).strip();
         } catch (IOException | IndexOutOfBoundsException e) {
             return "";
         }
@@ -105,8 +109,18 @@ public final class ClientBenchProbe {
                 }
                 case 4 -> {
                     if (--wait > 0) return;
+                    if (!SCRIPT.isEmpty()) {
+                        state = 6;
+                        return;
+                    }
                     RESULT.putAll(EmiProbe.dumpAndTime(Path.of(OUT + ".recipes.txt")));
                     RESULT.putAll(heap());
+                    write();
+                    state = 5;
+                    mc.stop();
+                }
+                case 6 -> {
+                    if (SceneScript.step(mc, SCRIPT, Path.of(OUT).getParent(), RESULT)) return;
                     write();
                     state = 5;
                     mc.stop();

@@ -1,0 +1,53 @@
+package com.typeomega.qa.perf.client;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A scene script for {@link ClientBenchProbe}, one command per line, run in order on client ticks:
+ * {@code cmd:<command without slash>}, {@code wait:<ticks>}, {@code look:<yaw>,<pitch>},
+ * {@code emi:<recipe id>} (opens that EMI recipe page), {@code close} (closes the screen) and
+ * {@code shot:<name>} (saves {@code <name>.png} next to the probe output). Lets a bench see a sky, a placed block or an
+ * EMI page in the real client without a person at the keyboard.
+ */
+final class SceneScript {
+
+    private static int wait;
+
+    private SceneScript() {}
+
+    /** Runs the next line; false once the script is finished. */
+    static boolean step(Minecraft mc, List<String> script, Path dir, Map<String, Object> result) {
+        if (wait-- > 0) return true;
+        if (script.isEmpty()) return false;
+        String line = script.remove(0);
+        int colon = line.indexOf(':');
+        String op = colon < 0 ? line : line.substring(0, colon);
+        String arg = colon < 0 ? "" : line.substring(colon + 1);
+        try {
+            switch (op) {
+                case "cmd" -> mc.player.connection.sendCommand(arg);
+                case "wait" -> wait = Integer.parseInt(arg);
+                case "look" -> {
+                    String[] p = arg.split(",");
+                    mc.player.setYRot(Float.parseFloat(p[0]));
+                    mc.player.setXRot(Float.parseFloat(p[1]));
+                }
+                case "emi" -> result.put("emi_" + arg, EmiProbe.open(arg));
+                case "close" -> mc.setScreen(null);
+                case "shot" -> {
+                    Screenshot.grab(dir.toFile(), arg + ".png", mc.getMainRenderTarget(), msg -> {});
+                    result.put("shot_" + arg, dir.resolve("screenshots").resolve(arg + ".png").toString());
+                }
+                default -> result.put("script_error_" + line, "unknown op");
+            }
+        } catch (RuntimeException e) {
+            result.put("script_error_" + line, e.toString());
+        }
+        return true;
+    }
+}

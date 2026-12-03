@@ -88,7 +88,8 @@ final class StagedCraft {
         }
         if (!recipe.matches(grid, level)) {
             StringBuilder g = new StringBuilder();
-            for (int i = 0; i < 9; i++) g.append(grid.getItem(i).isEmpty() ? "-" : grid.getItem(i).getItem()).append(i % 3 == 2 ? "/" : ",");
+            for (int i = 0; i < 9; i++)
+                g.append(grid.getItem(i).isEmpty() ? "-" : grid.getItem(i).getItem()).append(i % 3 == 2 ? "/" : ",");
             step.fail("does not match its own ingredients (" + recipe.getClass().getSimpleName() + ", width " + width +
                     ", " + ingredients.size() + " ingredients, grid " + g + ")");
             return;

@@ -98,7 +98,8 @@ final class EmiProbe {
         }
         times.sort(Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder()));
         Map<String, Double> top = new LinkedHashMap<>();
-        for (var e : times.subList(0, Math.min(15, times.size()))) top.put(e.getKey(), Math.round(e.getValue() * 10) / 10.0);
+        for (var e : times.subList(0, Math.min(15, times.size())))
+            top.put(e.getKey(), Math.round(e.getValue() * 10) / 10.0);
         out.put("multiblock_pages", multiblocks.size());
         out.put("multiblock_first_open_total_ms", Math.round(total));
         out.put("multiblock_first_open_top_ms", top);
@@ -115,5 +116,18 @@ final class EmiProbe {
             sb.append("n=").append(ingredient.getAmount()).append(",c=").append(ingredient.getChance()).append('}');
         }
         return sb.append(']').toString();
+    }
+
+    /** Opens the EMI page of {@code id}; the outcome as text. */
+    static String open(String id) {
+        for (var category : EmiApi.getRecipeManager().getCategories()) {
+            for (EmiRecipe recipe : EmiApi.getRecipeManager().getRecipes(category)) {
+                if (id.equals(String.valueOf(recipe.getId()))) {
+                    EmiApi.displayRecipe(recipe);
+                    return "opened in " + category.getId();
+                }
+            }
+        }
+        return "not found";
     }
 }

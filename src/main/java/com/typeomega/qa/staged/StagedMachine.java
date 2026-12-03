@@ -140,7 +140,8 @@ final class StagedMachine {
                     if (info == null || info.getBlockState().isAir()) continue;
                     BlockPos pos = site.offset(x, y, z);
                     level.setBlockAndUpdate(pos, info.getBlockState());
-                    if (info.getBlockState().is(def.getBlock())) controller = MachineSetupHelper.getMetaMachine(level, pos);
+                    if (info.getBlockState().is(def.getBlock()))
+                        controller = MachineSetupHelper.getMetaMachine(level, pos);
                 }
             }
         }
@@ -241,7 +242,8 @@ final class StagedMachine {
             if (options.length == 0) return "an item input has no item (empty tag)";
             ItemStack stack = options[0].copy();
             stack.setCount(Math.min(stack.getMaxStackSize(), Math.max(stack.getCount(), 64)));
-            if (!insert(placed.items(), stack)) return "no input slot took " + stack.getItem() + "; " + describe(placed);
+            if (!insert(placed.items(), stack))
+                return "no input slot took " + stack.getItem() + "; " + describe(placed);
         }
         for (Content c : recipe.getInputContents(FluidRecipeCapability.CAP)) {
             FluidStack[] options = FluidRecipeCapability.CAP.of(c.content).getStacks();
