@@ -40,6 +40,15 @@ final class SceneScript {
                 }
                 case "emi" -> result.put("emi_" + arg, EmiProbe.open(arg));
                 case "close" -> mc.setScreen(null);
+                case "use" -> {
+                    String[] p = arg.split(",");
+                    var pos = new net.minecraft.core.BlockPos(Integer.parseInt(p[0].trim()),
+                            Integer.parseInt(p[1].trim()),
+                            Integer.parseInt(p[2].trim()));
+                    var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                            net.minecraft.core.Direction.UP, pos, false);
+                    mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+                }
                 case "tooltip" -> {
                     var item = net.minecraftforge.registries.ForgeRegistries.ITEMS
                             .getValue(new net.minecraft.resources.ResourceLocation(arg));
