@@ -82,6 +82,17 @@ public final class ClientBenchProbe {
         try {
             switch (state) {
                 case 0 -> {
+                    // EN: Startup prompts (mod update notices, the accessibility welcome) wait for a click that never
+                    // EN: comes in a headless bench; send them to the title screen.
+                    // PT: Avisos da inicialização (atualização de mods, boas-vindas de acessibilidade) esperam um
+                    // clique
+                    // PT: que nunca vem numa bancada sem tela; manda para o menu principal.
+                    // ZH: 启动时的提示（模组更新提醒、无障碍欢迎页）在无头测试中等不到点击；直接转到标题界面。
+                    if (mc.getOverlay() == null &&
+                            (mc.screen instanceof net.minecraft.client.gui.screens.ConfirmScreen ||
+                                    mc.screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen)) {
+                        mc.setScreen(new TitleScreen());
+                    }
                     if (mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
                         RESULT.put("title_s", since());
                         state = 1;
