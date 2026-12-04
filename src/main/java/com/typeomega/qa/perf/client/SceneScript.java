@@ -12,7 +12,8 @@ import java.util.Map;
  * {@code cmd:<command without slash>}, {@code wait:<ticks>}, {@code look:<yaw>,<pitch>},
  * {@code emi:<recipe id>} (opens that EMI recipe page), {@code close} (closes the screen), {@code tooltip:<item id>}
  * (draws that item's tooltip) and
- * {@code shot:<name>} (saves {@code <name>.png} next to the probe output). Lets a bench see a sky, a placed block or an
+ * {@code fps:<name>} (records the frames per second the client shows), {@code tp:<x>,<y>,<z>} (puts the player
+ * there) and {@code shot:<name>} (saves {@code <name>.png} next to the probe output). Lets a bench see a sky, a placed block or an
  * EMI page in the real client without a person at the keyboard.
  */
 final class SceneScript {
@@ -40,6 +41,12 @@ final class SceneScript {
                 }
                 case "emi" -> result.put("emi_" + arg, EmiProbe.open(arg));
                 case "close" -> mc.setScreen(null);
+                case "fps" -> result.put("fps_" + arg, mc.getFps());
+                case "tp" -> {
+                    String[] p = arg.split(",");
+                    mc.player.setPos(Double.parseDouble(p[0].trim()), Double.parseDouble(p[1].trim()),
+                            Double.parseDouble(p[2].trim()));
+                }
                 case "click" -> {
                     // GUI-scaled coordinates, as a mouse click on the open screen.
                     String[] p = arg.split(",");
