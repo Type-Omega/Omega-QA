@@ -40,6 +40,22 @@ final class SceneScript {
                 }
                 case "emi" -> result.put("emi_" + arg, EmiProbe.open(arg));
                 case "close" -> mc.setScreen(null);
+                case "click" -> {
+                    // GUI-scaled coordinates, as a mouse click on the open screen.
+                    String[] p = arg.split(",");
+                    double cx = Double.parseDouble(p[0].trim()), cy = Double.parseDouble(p[1].trim());
+                    if (mc.screen != null) {
+                        mc.screen.mouseClicked(cx, cy, 0);
+                        mc.screen.mouseReleased(cx, cy, 0);
+                    }
+                }
+                case "drag" -> {
+                    // x,y,dx,dy: one drag step on the open screen.
+                    String[] p = arg.split(",");
+                    double cx = Double.parseDouble(p[0].trim()), cy = Double.parseDouble(p[1].trim());
+                    if (mc.screen != null) mc.screen.mouseDragged(cx, cy, 0, Double.parseDouble(p[2].trim()),
+                            Double.parseDouble(p[3].trim()));
+                }
                 case "use" -> {
                     String[] p = arg.split(",");
                     var pos = new net.minecraft.core.BlockPos(Integer.parseInt(p[0].trim()),
