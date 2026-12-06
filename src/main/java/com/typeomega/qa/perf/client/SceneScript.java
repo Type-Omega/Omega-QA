@@ -84,6 +84,7 @@ final class SceneScript {
                     result.put("shot_" + arg, dir.resolve("screenshots").resolve(arg + ".png").toString());
                 }
                 case "icons" -> result.put("icons", SiteExport.icons(mc, dir, java.util.Set.of(arg.split(",")), 64));
+                case "fluids" -> result.put("fluids", SiteExport.fluids(dir, java.util.Set.of(arg.split(","))));
                 case "structures" -> result.put("structures",
                         SiteExport.structures(mc, dir, java.util.Set.of(arg.split(",")), 1024));
                 default -> result.put("script_error_" + line, "unknown op");

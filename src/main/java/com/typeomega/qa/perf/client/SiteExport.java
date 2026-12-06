@@ -62,6 +62,29 @@ final class SiteExport {
         return n;
     }
 
+    /**
+     * Still texture and tint of each fluid of the namespaces, to {@code site/fluids.json}: the website tints the
+     * texture itself, as the game does for GT material fluids.
+     */
+    static int fluids(Path dir, Set<String> namespaces) throws Exception {
+        var out = new com.google.gson.JsonObject();
+        for (var fluid : BuiltInRegistries.FLUID) {
+            ResourceLocation id = BuiltInRegistries.FLUID.getKey(fluid);
+            if (!namespaces.contains(id.getNamespace()) || !fluid.isSource(fluid.defaultFluidState())) continue;
+            var ext = net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions.of(fluid);
+            var stack = new net.minecraftforge.fluids.FluidStack(fluid, 1000);
+            if (ext.getStillTexture(stack) == null) continue;
+            var e = new com.google.gson.JsonObject();
+            e.addProperty("texture", ext.getStillTexture(stack).toString());
+            e.addProperty("tint", String.format("%08X", ext.getTintColor(stack)));
+            out.add(id.toString(), e);
+        }
+        Path file = dir.resolve("site/fluids.json");
+        Files.createDirectories(file.getParent());
+        Files.writeString(file, out.toString());
+        return out.size();
+    }
+
     /** A static view of each multiblock of the namespaces, through TypeOmega Lib's structure renderer. */
     static int structures(Minecraft mc, Path dir, Set<String> namespaces, int size) throws Exception {
         var capture = Class.forName("com.typeomega.lib.ui.terminal.StructureViewRenderer")
