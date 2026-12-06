@@ -13,7 +13,8 @@ import java.util.Map;
  * {@code emi:<recipe id>} (opens that EMI recipe page), {@code close} (closes the screen), {@code tooltip:<item id>}
  * (draws that item's tooltip) and
  * {@code fps:<name>} (records the frames per second the client shows), {@code tp:<x>,<y>,<z>} (puts the player
- * there) and {@code shot:<name>} (saves {@code <name>.png} next to the probe output). Lets a bench see a sky, a placed block or an
+ * there), {@code shot:<name>} (saves {@code <name>.png} next to the probe output), {@code icons:ns,ns} and
+ * {@code structures:ns,ns} (website pictures, see {@link SiteExport}). Lets a bench see a sky, a placed block or an
  * EMI page in the real client without a person at the keyboard.
  */
 final class SceneScript {
@@ -82,9 +83,12 @@ final class SceneScript {
                     Screenshot.grab(dir.toFile(), arg + ".png", mc.getMainRenderTarget(), msg -> {});
                     result.put("shot_" + arg, dir.resolve("screenshots").resolve(arg + ".png").toString());
                 }
+                case "icons" -> result.put("icons", SiteExport.icons(mc, dir, java.util.Set.of(arg.split(",")), 64));
+                case "structures" -> result.put("structures",
+                        SiteExport.structures(mc, dir, java.util.Set.of(arg.split(",")), 1024));
                 default -> result.put("script_error_" + line, "unknown op");
             }
-        } catch (RuntimeException e) {
+        } catch (Exception e) {
             result.put("script_error_" + line, e.toString());
         }
         return true;
