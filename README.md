@@ -1,5 +1,7 @@
 # Omega QA
 
+**English** · [Português](README.pt-BR.md) · [中文](README.zh-CN.md)
+
 QA kit for the [Type Omega](https://github.com/Type-Omega) mods (TypeOmegaCore, GregTech Nexus Addon, Agronomica), in the spirit of GTNH's Horizon-QA. Written from scratch; no Horizon-QA code is used.
 
 It is a separate mod from [TypeOmega Lib](https://github.com/Type-Omega/TypeOmega-Lib) so players never load it: it belongs in dev runs, CI and test packs only.
